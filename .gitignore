@@ -1,0 +1,13 @@
+﻿.vs/
+*.sln
+*.suo
+*.opensdf
+*.sdf
+*.VC.db
+*.VC.opendb
+.vscode/
+Binaries/
+Build/
+DerivedDataCache/
+Intermediate/
+Saved/
