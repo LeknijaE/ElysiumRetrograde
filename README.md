@@ -12,9 +12,9 @@ Unreal Engine 5.8 C++ & Blueprint gameplay prototype featuring a generic, data-d
 ---
 
 ## Current Progress (`version0.02`)
-* **Phase 1 (Complete — `version.0`)**: Generic C++ `TimingComponent` (`Miss` / `Good` / `Perfect` evaluation with editor-tunable thresholds), dynamic UMG timing bar (`WBP_TimingBar`), C++ `HealthComponent` (`FOnHealthChanged` / `FOnDeath` delegates), and initial damage loop against `BP_EnemyDummy`.
-* **Phase 2 (Complete — `version0.02`)**: C++ `ACombatManager` 1v1 state machine (`PlayerInput` → `TimingExecution` → `EnemyTurn` → `Victory` / `Defeat`), delayed enemy counterattack timer, `OnDeath` victory/defeat resolution, and `WBP_CombatHUD` displaying live health bars and combat phase text.
-* **Phase 3 (Up Next — `version0.03`)**: Data-driven abilities (`Quick Strike` vs. `Heavy Strike`) configured via a `DataTable` / `UDataAsset` with distinct damage multipliers and `TimingWindowLength` values.
+* **Phase 1 (Complete - `version.0`)**: Generic C++ `TimingComponent` (`Miss` / `Good` / `Perfect` evaluation with editor-tunable thresholds), dynamic UMG timing bar (`WBP_TimingBar`), C++ `HealthComponent` (`FOnHealthChanged` / `FOnDeath` delegates), and initial damage loop against `BP_EnemyDummy`.
+* **Phase 2 (Complete - `version0.02`)**: C++ `ACombatManager` 1v1 state machine (`PlayerInput` → `TimingExecution` → `EnemyTurn` → `Victory` / `Defeat`), delayed enemy counterattack timer, `OnDeath` victory/defeat resolution, and `WBP_CombatHUD` displaying live health bars and combat phase text.
+* **Phase 3 (Up Next - `version0.03`)**: Data-driven abilities (`Quick Strike` vs. `Heavy Strike`) configured via a `DataTable` / `UDataAsset` with distinct damage multipliers and `TimingWindowLength` values.
 
 ---
 
