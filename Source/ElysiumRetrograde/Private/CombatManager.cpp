@@ -1,6 +1,7 @@
 
 #include "CombatManager.h"
 #include "HealthComponent.h"
+#include <Kismet/GameplayStatics.h>
 
 ACombatManager::ACombatManager()
 {
@@ -14,6 +15,12 @@ ACombatManager::ACombatManager()
 void ACombatManager::BeginPlay()
 {
 	Super::BeginPlay();
+
+	// If PlayerActor is not set in the editor, default to the player pawn
+	if (!PlayerActor)
+	{
+		PlayerActor = UGameplayStatics::GetPlayerPawn(this, 0);
+	}
 	
 	// Check if PlayerActor and EnemyActor are set
 	if (!PlayerActor || !EnemyActor)
