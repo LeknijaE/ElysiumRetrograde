@@ -52,6 +52,17 @@ void ACombatManager::InitializeCombat()
 	   TimingComponent->OnTimingResolved.AddDynamic(this, &ACombatManager::HandleTimingResolved);
 	}
 
+	// Check if the health components were found and bind to their death events
+	if (PlayerHealthComponent)
+	{
+		PlayerHealthComponent->OnDeath.AddDynamic(this, &ACombatManager::HandlePlayerDeath);
+	}
+
+	if (EnemyHealthComponent)
+	{
+		EnemyHealthComponent->OnDeath.AddDynamic(this, &ACombatManager::HandleEnemyDeath);
+	}
+
 	setState(ECombatState::StartBattle);
 	setState(ECombatState::PlayerInput);
 
@@ -115,5 +126,51 @@ void ACombatManager::HandleTimingResolved(ETimingState NewState)
 	{
 		// Transition to EnemyTurn state and apply damage to the player's health component if it exists
 		setState(ECombatState::EnemyTurn);
+
+		// Delay the enemy's turn using a timer
+		GetWorldTimerManager().SetTimer(
+			EnemyTurnTimerHandle,
+			this,
+			&ACombatManager::ExecuteEnemyTurn,
+			EnemyTurnDelay,false
+		);
 	}
+}
+
+void ACombatManager::ExecuteEnemyTurn()
+{
+	if (currentState != ECombatState::EnemyTurn)
+	{
+		return; // Ignore if not in EnemyTurn state
+	}
+
+	// Apply damage to the player's health component if it exists
+	if (PlayerHealthComponent) 
+	{
+		PlayerHealthComponent->loseHealth(enemyDamage);
+	}
+
+	if (currentState == ECombatState::EnemyTurn)
+	{
+		// Transition back to PlayerInput state after the enemy's turn
+		setState(ECombatState::PlayerInput);
+	}
+}
+
+void ACombatManager::HandlePlayerDeath()
+{
+	// Clear any pending enemy turn timers
+	GetWorldTimerManager().ClearTimer(EnemyTurnTimerHandle); 
+
+	// Transition to Defeat state when the player dies
+	setState(ECombatState::Defeat);
+}
+
+void ACombatManager::HandleEnemyDeath()
+{
+	// Clear any pending enemy turn timers
+	GetWorldTimerManager().ClearTimer(EnemyTurnTimerHandle); 
+
+	// Transition to Victory state when the enemy dies
+	setState(ECombatState::Victory);
 }

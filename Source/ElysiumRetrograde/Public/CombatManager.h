@@ -52,6 +52,14 @@ public:
 	UFUNCTION(BlueprintPure, Category = "Combat")
 	ECombatState getState() const { return currentState; }
 
+	// Damage dealt by the enemy to the player
+	UPROPERTY(EditAnywhere, Category = "Combat")
+	float enemyDamage = 15.f;
+
+	// Delay before the enemy attacks
+	UPROPERTY(EditAnywhere, Category = "Combat")
+	float EnemyTurnDelay = 1.0f; 
+
 protected:
 	// Called when the game starts or when spawned
 	virtual void BeginPlay() override;
@@ -82,6 +90,17 @@ private:
 	UPROPERTY()
 	TObjectPtr<UHealthComponent> EnemyHealthComponent;
 
-	
+	// Timer handle for managing the delay before the enemy attacks
+	FTimerHandle EnemyTurnTimerHandle;
 
+	// Called automatically after EnemyTurnDelay finishes
+	void ExecuteEnemyTurn();
+
+	// Bound to the player's health component's OnDeath event to handle player death
+	UFUNCTION()
+	void HandlePlayerDeath();
+	
+	// Bound to the enemy's health component's OnDeath event to handle enemy death
+	UFUNCTION()
+	void HandleEnemyDeath();
 };
