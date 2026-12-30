@@ -14,6 +14,7 @@ enum class ETimingState : uint8
 };
 
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnTimingStateChanged, ETimingState, NewState);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE(FOnTimingStarted);
 UCLASS( ClassGroup=(Custom), meta=(BlueprintSpawnableComponent) )
 
 class ELYSIUMRETROGRADE_API UTimingComponent : public UActorComponent
@@ -25,6 +26,10 @@ public:
 	UTimingComponent();
 
 	virtual void TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction) override;
+
+	// Event triggered when the timing window starts
+	UPROPERTY(BlueprintAssignable, Category = "Timing")
+	FOnTimingStarted OnTimingStarted;
 
 	// Start the timing window, allowing input to be submitted
 	UFUNCTION(BlueprintCallable, Category = "Timing")
@@ -73,6 +78,7 @@ public:
 	// Returns the damage multiplier based on the timing state
 	UFUNCTION(BlueprintPure, Category = "Timing")
 	float GetDamageMultiplier(ETimingState State) const;
+
 
 protected:
 	bool bWindowActive = false;

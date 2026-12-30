@@ -17,6 +17,7 @@ void UTimingComponent::StartWindow()
 	bWindowActive = true;
 	ElapsedTime = 0.0f;
 	SetComponentTickEnabled(true);
+	OnTimingStarted.Broadcast();
 }
 
 void UTimingComponent::SubmitInput()
