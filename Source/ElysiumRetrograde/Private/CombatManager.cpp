@@ -1,7 +1,7 @@
 
 #include "CombatManager.h"
 #include "HealthComponent.h"
-#include <Kismet/GameplayStatics.h>
+#include "Kismet/GameplayStatics.h"
 
 ACombatManager::ACombatManager()
 {
@@ -16,13 +16,25 @@ void ACombatManager::BeginPlay()
 {
 	Super::BeginPlay();
 
-	// If PlayerActor is not set in the editor, default to the player pawn
+	// Delay the initialization to ensure that all actors and components are fully initialized
+	GetWorldTimerManager().SetTimerForNextTick(this, &ACombatManager::InitializeCombat);
+	
+}
+
+void ACombatManager::InitializeCombat()
+{
+	if (bInitialized)
+	{
+		return; // Already initialized
+	}
+
 	if (!PlayerActor)
 	{
-		PlayerActor = UGameplayStatics::GetPlayerPawn(this, 0);
+		UE_LOG(LogTemp, Error, TEXT("CombatManager: PlayerActor is not set."));
+		return;
 	}
-	
-	// Check if PlayerActor and EnemyActor are set
+
+	// Ensure PlayerActor and EnemyActor are valid
 	if (!PlayerActor || !EnemyActor)
 	{
 		UE_LOG(LogTemp, Error, TEXT("CombatManager: PlayerActor or EnemyActor is not set."));
@@ -40,13 +52,11 @@ void ACombatManager::BeginPlay()
 	   TimingComponent->OnTimingResolved.AddDynamic(this, &ACombatManager::HandleTimingResolved);
 	}
 
-	// Set initial combat state
 	setState(ECombatState::StartBattle);
 	setState(ECombatState::PlayerInput);
 
-	
+	bInitialized = true;
 }
-
 void ACombatManager::setState(ECombatState NewState)
 {
 	// If the new state is the same as the current state, do nothing
@@ -62,6 +72,13 @@ void ACombatManager::setState(ECombatState NewState)
 
 void ACombatManager::attackRequest()
 {
+
+	if (!bInitialized)
+	{
+		UE_LOG(LogTemp, Warning, TEXT("CombatManager: Not initialized yet."));
+		return; // Ignore if not initialized
+	}
+
 	// Only allow attack requests if the current state is PlayerInput and the TimingComponent is valid
 	if (currentState != ECombatState::PlayerInput || !TimingComponent)
 	{
@@ -96,6 +113,6 @@ void ACombatManager::HandleTimingResolved(ETimingState NewState)
 	else 
 	{
 		// Transition to EnemyTurn state and apply damage to the player's health component if it exists
-		setState(ECombatState::Defeat);
+		setState(ECombatState::EnemyTurn);
 	}
 }

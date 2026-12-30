@@ -58,6 +58,10 @@ protected:
 
 private:	
 	
+	// Flag to ensure that the combat manager is initialized only once
+	bool bInitialized = false;
+	void InitializeCombat();
+
 	// Sets the current combat state and broadcasts the state change event
 	void setState(ECombatState NewState);
 
@@ -77,5 +81,7 @@ private:
 	TObjectPtr<UHealthComponent> PlayerHealthComponent;
 	UPROPERTY()
 	TObjectPtr<UHealthComponent> EnemyHealthComponent;
+
+	
 
 };
