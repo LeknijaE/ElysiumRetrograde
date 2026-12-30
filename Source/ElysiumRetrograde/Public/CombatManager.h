@@ -1,10 +1,25 @@
-// Fill out your copyright notice in the Description page of Project Settings.
-
 #pragma once
 
 #include "CoreMinimal.h"
 #include "GameFramework/Actor.h"
+#include "TimingComponent.h"
 #include "CombatManager.generated.h"
+
+class UHealthComponent;
+
+UENUM(BlueprintType)
+enum class ECombatState : uint8
+{
+	StartBattle,
+	PlayerInput,
+	TimingExecution,
+	EnemyTurn,
+	Victory,
+	Defeat
+};
+
+// Event triggered when the combat state changes
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnCombatStateChanged, ECombatState, NewState);
 
 UCLASS()
 class ELYSIUMRETROGRADE_API ACombatManager : public AActor
@@ -15,12 +30,52 @@ public:
 	// Sets default values for this actor's properties
 	ACombatManager();
 
+	// Current state of the combat
+	UPROPERTY(EditAnywhere, Category = "Combat")
+	TObjectPtr<AActor> PlayerActor;
+
+	UPROPERTY(EditAnywhere, Category = "Combat")
+	TObjectPtr<AActor> EnemyActor;
+
+	UPROPERTY(EditAnywhere, Category = "Combat")
+	float BaseDamage = 20.f;
+	
+	// Called when the combat state changes
+	UPROPERTY(BlueprintAssignable, Category = "Combat")
+	FOnCombatStateChanged OnCombatStateChanged;
+
+	// Player initiates combat by pressing Q
+	UFUNCTION(BlueprintCallable, Category = "Combat")
+	void attackRequest(); // Player presses Q
+
+	// Event triggered when the combat state changes
+	UFUNCTION(BlueprintPure, Category = "Combat")
+	ECombatState getState() const { return currentState; }
+
 protected:
 	// Called when the game starts or when spawned
 	virtual void BeginPlay() override;
 
-public:	
-	// Called every frame
-	virtual void Tick(float DeltaTime) override;
+private:	
+	
+	// Sets the current combat state and broadcasts the state change event
+	void setState(ECombatState NewState);
+
+	// Handles the resolution of the timing window and transitions to the next combat state
+	UFUNCTION()
+	void HandleTimingResolved(ETimingState NewState);
+
+	// Current state of the combat
+	ECombatState currentState = ECombatState::StartBattle;
+
+	// Timing component to manage the timing window for player input
+	UPROPERTY()
+	TObjectPtr<UTimingComponent> TimingComponent;
+
+	// Health components for the player and enemy actors
+	UPROPERTY()
+	TObjectPtr<UHealthComponent> PlayerHealthComponent;
+	UPROPERTY()
+	TObjectPtr<UHealthComponent> EnemyHealthComponent;
 
 };
