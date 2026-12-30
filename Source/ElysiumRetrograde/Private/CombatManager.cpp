@@ -31,7 +31,7 @@ void ACombatManager::InitializeCombat()
 	if (!PlayerActor)
 	{
 		UE_LOG(LogTemp, Error, TEXT("CombatManager: PlayerActor is not set."));
-		return;
+		PlayerActor = UGameplayStatics::GetPlayerPawn(GetWorld(), 0);
 	}
 
 	// Ensure PlayerActor and EnemyActor are valid
@@ -57,6 +57,7 @@ void ACombatManager::InitializeCombat()
 
 	bInitialized = true;
 }
+
 void ACombatManager::setState(ECombatState NewState)
 {
 	// If the new state is the same as the current state, do nothing
@@ -75,8 +76,8 @@ void ACombatManager::attackRequest()
 
 	if (!bInitialized)
 	{
-		UE_LOG(LogTemp, Warning, TEXT("CombatManager: Not initialized yet."));
-		return; // Ignore if not initialized
+		UE_LOG(LogTemp, Warning, TEXT("CombatManager: Not initialized yet. Attempting to initialize."));
+		InitializeCombat();
 	}
 
 	// Only allow attack requests if the current state is PlayerInput and the TimingComponent is valid
