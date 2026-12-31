@@ -11,6 +11,13 @@ UTimingComponent::UTimingComponent()
 	PrimaryComponentTick.bStartWithTickEnabled = false;
 }
 
+void UTimingComponent::ConfigureFromAbility(const FAbilityData& AbilityData)
+{
+	WindowDuration = AbilityData.TimingWindowLength;
+	IdealTime = AbilityData.IdealTime;
+	PerfectTolerance = AbilityData.PerfectTolerance;
+	GoodTolerance = AbilityData.GoodTolerance;
+}
 void UTimingComponent::StartWindow()
 {
 	// Start the timing window, allowing input to be submitted

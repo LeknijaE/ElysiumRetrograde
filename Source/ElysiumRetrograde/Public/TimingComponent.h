@@ -4,6 +4,7 @@
 
 #include "CoreMinimal.h"
 #include "Components/ActorComponent.h"
+#include "AbilityData.h"
 #include "TimingComponent.generated.h"
 
 
@@ -34,6 +35,9 @@ public:
 	// Start the timing window, allowing input to be submitted
 	UFUNCTION(BlueprintCallable, Category = "Timing")
 	void StartWindow();
+
+	UFUNCTION(BlueprintCallable, Category = "Timing")
+	void ConfigureFromAbility(const FAbilityData& AbilityData);
 
 	// Submit input for evaluation. If the timing window is not active, this will have no effect.
 	UFUNCTION(BlueprintCallable, Category = "Timing")

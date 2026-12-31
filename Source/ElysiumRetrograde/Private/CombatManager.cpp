@@ -82,7 +82,7 @@ void ACombatManager::setState(ECombatState NewState)
 }
 
 
-void ACombatManager::attackRequest()
+void ACombatManager::attackRequest(FName AbilityRowName)
 {
 
 	if (!bInitialized)
@@ -95,6 +95,27 @@ void ACombatManager::attackRequest()
 	if (currentState != ECombatState::PlayerInput || !TimingComponent)
 	{
 		return; // Ignore if not in PlayerInput state or TimingComponent is not set
+	}
+
+	if (AbilityDataTable)
+	{
+		static const FString ContextString(TEXT("Ability Lookup"));
+		const FAbilityData* AbilityRow = AbilityDataTable->FindRow<FAbilityData>(AbilityRowName, ContextString);
+
+			if (AbilityRow)
+			{
+				CurrentAbilityDamageMultiplier = AbilityRow->BaseDamageMultiplier;
+				TimingComponent->ConfigureFromAbility(*AbilityRow);
+			}
+			else
+			{
+				UE_LOG(LogTemp, Warning, TEXT("CombatManager: Could not find ability row '%s' in AbilityDataTable"), *AbilityRowName.ToString());
+				CurrentAbilityDamageMultiplier = 1.0f;
+			}
+	}
+	else
+	{
+		CurrentAbilityDamageMultiplier = 1.0f;
 	}
 
 	// Transition to TimingExecution state and start the timing window
@@ -110,7 +131,7 @@ void ACombatManager::HandleTimingResolved(ETimingState NewState)
 		return; // Ignore if not in TimingExecution state
 	}
 
-	const float Damage = BaseDamage * TimingComponent->GetDamageMultiplier(NewState);
+	const float Damage = BaseDamage * CurrentAbilityDamageMultiplier * TimingComponent->GetDamageMultiplier(NewState);
 	
 	// Apply damage to the enemy's health component if it exists
 	if (EnemyHealthComponent) {

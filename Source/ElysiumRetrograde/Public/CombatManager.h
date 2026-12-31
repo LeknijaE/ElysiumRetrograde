@@ -3,6 +3,7 @@
 #include "CoreMinimal.h"
 #include "GameFramework/Actor.h"
 #include "TimingComponent.h"
+#include "AbilityData.h"
 #include "CombatManager.generated.h"
 
 class UHealthComponent;
@@ -44,9 +45,9 @@ public:
 	UPROPERTY(BlueprintAssignable, Category = "Combat")
 	FOnCombatStateChanged OnCombatStateChanged;
 
-	// Player initiates combat by pressing Q
+	// Player initiates combat with specific ability
 	UFUNCTION(BlueprintCallable, Category = "Combat")
-	void attackRequest(); // Player presses Q
+	void attackRequest(FName AbilityRowName);
 
 	// Event triggered when the combat state changes
 	UFUNCTION(BlueprintPure, Category = "Combat")
@@ -60,6 +61,11 @@ public:
 	UPROPERTY(EditAnywhere, Category = "Combat")
 	float EnemyTurnDelay = 1.0f; 
 
+	UPROPERTY(EditAnywhere, Category = "Combat")
+	TObjectPtr<UDataTable> AbilityDataTable;
+
+
+
 protected:
 	// Called when the game starts or when spawned
 	virtual void BeginPlay() override;
@@ -69,6 +75,7 @@ private:
 	// Flag to ensure that the combat manager is initialized only once
 	bool bInitialized = false;
 	void InitializeCombat();
+	float CurrentAbilityDamageMultiplier = 1.0f;
 
 	// Sets the current combat state and broadcasts the state change event
 	void setState(ECombatState NewState);
