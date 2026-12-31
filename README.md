@@ -28,7 +28,7 @@ Unreal Engine 5.8 C++ & Blueprint prototype of a turn-based combat system for **
 ## Project Architecture
 
 ### C++ Gameplay Framework (`Source/ElysiumRetrograde/`)
-* **`ACombatManager`**: Owns the combat state machine (`ECombatState`: StartBattle, PlayerInput, TimingExecution, EnemyTurn, Victory, Defeat). Broadcasts `OnCombatStateChanged`, subscribes to `OnTimingResolved`, and applies `BaseDamage × TimingMultiplier` to the enemy. Ignores input outside the PlayerInput state. Reads ability rows from the `DT_Abilities` DataTable assigned in its Details panel.
+* **`ACombatManager`**: Runs the state machine (`StartBattle`, `PlayerInput`, `TimingExecution`, `EnemyTurn`, `Victory`, `Defeat`), broadcasts state changes, reads rows from `DT_Abilities`, and deals `BaseDamage × AbilityDamageMultiplier × TimingMultiplier` on hit.
 * **`TimingComponent`**: Generic `UActorComponent` that opens a timing window, evaluates input accuracy against tunable tolerances, broadcasts `OnTimingResolved` / `OnTimingStarted`, and returns rating multipliers (`GetDamageMultiplier`).
 * **`HealthComponent`**: Reusable `UActorComponent` managing current / max health, clamping at 0, and `BlueprintAssignable` delegates (`FOnHealthChanged`, `FOnDeath`).
 
